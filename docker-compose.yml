@@ -1,0 +1,40 @@
+
+services:
+  db:
+    image: postgres:15
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - db_network
+
+  api:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    networks:
+      - web_network
+      - db_network
+
+  web:
+    build: ./client
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - web_network
+
+volumes:
+  postgres_data:
+
+networks:
+  web_network:
+    driver: bridge
+  db_network:
+    driver: bridge
